@@ -4,7 +4,9 @@
  
 This documentation serves to describe how the Machine Learning-Driven analysis of neurochemical signatures in the Rett Syndrome Mouse Brain was conducted.
 
-It is the latest version of the following HAL archive : https://hal.science/hal-05477655
+This PDF file correspond to README file of the following GitHub Repository : [https://github.com/Batmath/Rett_analysis](https://github.com/Batmath/Rett_analysis)
+
+It is the latest version of the following HAL archive : https://hal.science/hal-05477655 (Currently not updated with the correct files)
  
 It contains :
 - A jupyter notebook (`rett_analysis.ipynb`) detailing the feature preprocessing as well as the results obtained.

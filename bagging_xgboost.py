@@ -5,7 +5,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import shap
 import random
-
+from sklearn.base import ClassifierMixin
 from sklearn.base import BaseEstimator
 from sklearn.preprocessing import LabelEncoder
 from sklearn.utils import resample
@@ -13,9 +13,10 @@ from sklearn.utils import resample
 import xgboost as xgb
 from utils import *
 
-class BaggingXGBoost(BaseEstimator):
+class BaggingXGBoost(BaseEstimator,ClassifierMixin):
 
-    def __init__(self,n_forests=40,n_bootstrap=10,n_estimator = 400,learning_rate = 0.01, subsample = 0.7, colsample_bytree = 0.9 , nlim=3, seed=None):
+    def __init__(self,n_forests=20,n_bootstrap=5,n_estimator = 400, learning_rate = 0.3, colsample_bytree = 0.9 , nlim=3, gamma=0, max_depth = 6,
+                 min_child_weight = 1, subsample = 0.7, sampling_method="uniform", eval_metric="logloss", reg_alpha=0, reg_lambda=1, seed=None):
 
         """
         Initialize a BaggingXGBoost ensemble estimator.
@@ -57,9 +58,17 @@ class BaggingXGBoost(BaseEstimator):
         self.n_bootstrap = n_bootstrap
         self.seed = seed
         self.n_estimator = n_estimator
+        self.gamma = gamma
         self.learning_rate = learning_rate
         self.subsample = subsample
         self.colsample_bytree = colsample_bytree
+        self.max_depth = max_depth
+        self.min_child_weight = min_child_weight
+        self.sampling_method = sampling_method
+        self.eval_metric = eval_metric
+        self.reg_alpha = reg_alpha
+        self.reg_lambda = reg_lambda
+
         self.nlim = nlim
 
         self.samples = []
@@ -130,11 +139,17 @@ class BaggingXGBoost(BaseEstimator):
                         raise SampleError("Not enough class, the model could not determine stratifications containing each class. Try with a larger sample.")   
 
                 model = xgb.XGBClassifier(random_state=seeds[i], 
-                                          eval_metric='logloss',  
+                                          eval_metric=self.eval_metric,  
                                           n_estimators=self.n_estimator,
                                           learning_rate=self.learning_rate,
                                           subsample=self.subsample,
-                                          colsample_bytree=self.colsample_bytree)
+                                          colsample_bytree=self.colsample_bytree,
+                                          max_depth=self.max_depth,
+                                          min_child_weight=self.min_child_weight,
+                                          sampling_method=self.sampling_method,
+                                          reg_alpha=self.reg_alpha,
+                                          gamma=self.gamma,
+                                          reg_lambda=self.reg_lambda)
 
                 samples_bootstrap.append((X_boot, y_boot))
                 model = model.fit(X_boot, y_boot)
@@ -173,6 +188,10 @@ class BaggingXGBoost(BaseEstimator):
         y_pred = np.round(np.mean(preds, axis=0)).astype(int)
         return y_pred
     
+    def predict_proba(self, X):
+        probas = np.array([model.predict_proba(X) for model in self.models])
+        return probas.mean(axis=0)
+
     def generateImportances(self, X):
 
         """
@@ -242,6 +261,11 @@ class BaggingXGBoost(BaseEstimator):
         self.importances.update({'expected_value' : np.mean(ev_mean, axis = 0)})
         return 
     
+    def shap_values(self,X):
+        if (self.importances['shap'] == []):
+            self.generateImportances(X)
+        return np.array(self.importances['shap']).mean(axis=0)
+
     def plotImportances(self, X, to_plot = "all"):
         """
         Plot feature importances for one or all metrics.
