@@ -188,10 +188,6 @@ class BaggingXGBoost(BaseEstimator,ClassifierMixin):
         y_pred = np.round(np.mean(preds, axis=0)).astype(int)
         return y_pred
     
-    def predict_proba(self, X):
-        probas = np.array([model.predict_proba(X) for model in self.models])
-        return probas.mean(axis=0)
-
     def generateImportances(self, X):
 
         """
