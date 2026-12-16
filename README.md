@@ -130,6 +130,6 @@ For questions regarding this dataset, please contact PARROT Sandrine
 
 Article title: Machine Learning–Driven Prediction of Neurochemical Signatures in the Rett Syndrome Mouse Brain
 
-DOI: not yet, under review
+DOI: [10.1016/j.jneumeth.2026.110949](https://doi.org/10.1016/j.jneumeth.2026.110949)
 
 Co-authors : Mathis Batanga Loko, Nicolas Panayotis, Jean-Christophe Roux, Frédéric Alexandre, Sandrine Parrot
